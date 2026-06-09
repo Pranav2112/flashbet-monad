@@ -1,0 +1,20 @@
+{
+  "name": "flashbet-backend",
+  "version": "1.0.0",
+  "description": "FlashBet oracle service and match data layer",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "demo": "node index.js",
+    "check": "node --check index.js",
+    "dev":   "nodemon index.js"
+  },
+  "dependencies": {
+    "dotenv":  "^16.4.5",
+    "ethers":  "^6.11.1",
+    "ws":      "^8.16.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

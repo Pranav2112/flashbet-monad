@@ -1,0 +1,22 @@
+{
+  "name": "flashbet-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FlashBet Protocol contracts for Monad testnet",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.js --network monadTestnet",
+    "check": "hardhat compile && hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "2.0.8",
+    "@nomicfoundation/hardhat-ethers": "3.0.8",
+    "@nomicfoundation/hardhat-network-helpers": "1.0.12",
+    "@openzeppelin/contracts": "^5.0.2",
+    "chai": "4.5.0",
+    "dotenv": "^16.4.5",
+    "ethers": "6.13.5",
+    "hardhat": "2.26.0"
+  }
+}
