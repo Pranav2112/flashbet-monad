@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #000000;
+    color: #e8e8e8;
+    min-height: 100%;
+    height: 100%;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+@keyframes ai-beam-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes ai-fade-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes flowDown {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes deck-sheen {
+  0% {
+    background-position: -120% 0;
+  }
+  100% {
+    background-position: 220% 0;
+  }
+}
+
+.deck-option {
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
+}
+.deck-option:hover:not(:disabled) {
+  border-color: rgba(255, 140, 50, 0.45) !important;
+  background: rgba(255, 107, 24, 0.09) !important;
+  transform: translateY(-1px);
+}
+.deck-option:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.deck-cta {
+  transition: filter 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+.deck-cta:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.deck-market {
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+.deck-market:hover {
+  transform: translateY(-2px);
+}
+
+.deck-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.deck-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+.deck-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.deck-active-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 140, 50, 0.2),
+    #ff8c32,
+    rgba(255, 140, 50, 0.2)
+  );
+  background-size: 200% 100%;
+  animation: deck-sheen 2.4s linear infinite;
+}

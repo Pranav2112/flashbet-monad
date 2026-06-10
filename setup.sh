@@ -34,10 +34,17 @@ npm run check
 echo -e "${GREEN}Hardhat compile and tests passed${NC}"
 
 echo ""
-echo -e "${BLUE}[4/4] Installing backend dependencies...${NC}"
+echo -e "${BLUE}[4/5] Installing backend dependencies...${NC}"
 cd ../backend
 npm install
 echo -e "${GREEN}Backend dependencies installed${NC}"
+
+echo ""
+echo -e "${BLUE}[5/5] Installing frontend dependencies...${NC}"
+cd ../frontend
+npm install
+npm run build
+echo -e "${GREEN}Frontend dependencies installed and build passed${NC}"
 
 echo ""
 echo -e "${BOLD}Setup complete${NC}"
@@ -58,3 +65,7 @@ echo ""
 echo "5. Start backend:"
 echo "   cd ../backend"
 echo "   npm start"
+echo ""
+echo "6. Start frontend in a second terminal:"
+echo "   cd frontend"
+echo "   npm run dev"

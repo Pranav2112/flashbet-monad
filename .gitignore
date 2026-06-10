@@ -11,4 +11,12 @@ contracts/.env
 backend/node_modules/
 backend/.env
 
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+frontend/.data/
+
 .DS_Store

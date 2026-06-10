@@ -1,219 +1,125 @@
 # FlashBet Protocol
 
-Live in-game prediction markets on Monad testnet. A scripted match feed creates short on-chain YES/NO betting markets, an oracle wallet resolves them, and the backend broadcasts every step over WebSocket.
+Live in-game prediction markets on Monad testnet. Real wallet betting — not just a demo.
 
-## Pitch
+## What it does
 
-FlashBet turns live sports moments into micro prediction markets:
+FlashBet creates live YES/NO prediction markets on-chain for real sports events. Since there are no live football feeds available for the hackathon, a scripted Brazil vs Argentina match runs with realistic events (penalties, corners, free kicks). 
 
-1. A match event happens, like a penalty.
-2. The backend oracle creates an on-chain market.
-3. Users bet YES or NO with testnet MON.
-4. The oracle resolves the result.
-5. Winners claim parimutuel payouts.
+**Users connect their MetaMask wallet, place real bets with MON, and claim winnings on-chain.**
 
-Built for Monad Blitz NYC. Keep the demo fast, visible, and on-chain.
+1. A match event fires (e.g. "Penalty awarded to Brazil").
+2. The oracle backend creates an on-chain market: "Will Brazil score this penalty?"
+3. Users have **2 minutes** to bet YES or NO with real MON.
+4. Oracle resolves the market after the window closes.
+5. Winners claim their proportional share of the pool.
 
-## Stack
+## Architecture
 
-- Contracts: Solidity + Hardhat `2.26.0`
-- Network: Monad testnet
-- Backend: Node.js, ethers v6, WebSocket
-- Demo feed: scripted, no sports API required
-
-## Project Structure
-
-```text
-flashbet-project/
-  contracts/
-    src/
-      BetMarket.sol
-      MatchRegistry.sol
-      OracleManager.sol
-    test/
-      BetMarket.hardhat.js
-      BetMarket.t.sol
-    scripts/
-      deploy.js
-    hardhat.config.js
-    package.json
-    .env.example
-  backend/
-    index.js
-    package.json
-    .env.example
-  setup.sh
+```
+contracts/  — Solidity on Monad testnet (BetMarket, MatchRegistry, OracleManager)
+backend/    — Node.js oracle: runs scripted match, creates/resolves markets, WebSocket
+frontend/   — Next.js 14 + wagmi v2: wallet connection, live betting UI, claim flow
 ```
 
-The Foundry files are still present, but the main workflow is now Hardhat.
+## Deployed Contracts (Monad Testnet)
 
-## Monad Testnet
+| Contract | Address |
+|---|---|
+| BetMarket | `0xD304732cCa73F8a2AAd0bff2Ee17955706952D3F` |
+| MatchRegistry | `0x3C01125f8f1D04542E94EC0CB566e6c4B76F4e0d` |
+| OracleManager | `0xd214900e7d76bA36c3Ac814a6Cc85c8eeF368791` |
 
-```text
-Network Name: Monad Testnet
-RPC URL:      https://testnet-rpc.monad.xyz
-Chain ID:     10143
-Currency:     MON
-Explorer:     https://testnet.monadexplorer.com
-```
+Explorer: https://testnet.monadexplorer.com
 
-Faucet: https://faucet.monad.xyz
+## How to run
 
-## Quick Start
+### Prerequisites
+- Node.js 18+
+- MetaMask with Monad testnet configured
+- Testnet MON ([Monad faucet](https://faucet.monad.xyz))
 
-### 1. Install dependencies
-
-In Git Bash from the project root:
+### Terminal 1 — Backend
 
 ```bash
-bash setup.sh
-```
-
-Or in PowerShell:
-
-```powershell
-cd C:\Users\prana\flashbet-project\flashbet-project\contracts
+cd backend
 npm install
-npm run check
+# Create .env from example and fill PRIVATE_KEY
+cp .env.example .env
+# Edit .env — set PRIVATE_KEY to the oracle burner wallet key
+npm start
+```
 
-cd ..\backend
+The backend will:
+- Connect to Monad testnet
+- Register the match on-chain
+- Start the scripted match (takes ~2 minutes)
+- Create betting markets every ~10-30s
+- Seed demo YES/NO bets for liquidity
+- Resolve markets after 120-second windows
+- Broadcast all events over WebSocket on port 3001
+
+### Terminal 2 — Frontend
+
+```bash
+cd frontend
 npm install
+# .env.local is already configured
+npm run dev
 ```
 
-### 2. Configure contract deployment
+Open http://localhost:3000
 
-```powershell
-cd C:\Users\prana\flashbet-project\flashbet-project\contracts
-copy .env.example .env
-```
+### User flow
 
-Edit `contracts/.env`:
+1. Visit http://localhost:3000 — landing page shows sports categories
+2. Click **Football** or **Bet Now** → goes to `/football`
+3. Click **Connect Wallet** → MetaMask opens
+4. When a market appears, click **Place Bet**
+5. Choose YES or NO, enter amount (min 0.001 MON), confirm in MetaMask
+6. When market resolves (after ~2 min), winning side shows **Claim** button
+7. Click Claim → MetaMask → MON lands in your wallet
 
-```text
-PRIVATE_KEY=your_burner_private_key
-ORACLE_ADDRESS=your_oracle_wallet_address
-FEE_BPS=200
-MONAD_RPC=https://testnet-rpc.monad.xyz
-```
+## Monad testnet config (add to MetaMask)
 
-Use a burner wallet. Do not commit private keys.
+- Network name: Monad Testnet
+- RPC: https://testnet-rpc.monad.xyz
+- Chain ID: 10143
+- Symbol: MON
+- Explorer: https://testnet.monadexplorer.com
 
-### 3. Compile and test
+## Backend env
 
-```powershell
-cd C:\Users\prana\flashbet-project\flashbet-project\contracts
-npm run compile
-npm test
-```
-
-### 4. Deploy to Monad testnet
-
-```powershell
-cd C:\Users\prana\flashbet-project\flashbet-project\contracts
-npm run deploy
-```
-
-The deploy script prints:
-
-```text
-BET_MARKET_ADDRESS=...
-MATCH_REGISTRY_ADDRESS=...
-ORACLE_MANAGER_ADDRESS=...
-```
-
-### 5. Configure backend
-
-```powershell
-cd C:\Users\prana\flashbet-project\flashbet-project\backend
-copy .env.example .env
-```
-
-Edit `backend/.env`:
-
-```text
-PRIVATE_KEY=your_burner_private_key
-BET_MARKET_ADDRESS=deployed_bet_market
-MATCH_REGISTRY_ADDRESS=deployed_match_registry
-ORACLE_MANAGER_ADDRESS=deployed_oracle_manager
-MONAD_RPC=https://testnet-rpc.monad.xyz
+```env
+PRIVATE_KEY=<oracle_burner_wallet_private_key>
+BET_MARKET_ADDRESS=0xD304732cCa73F8a2AAd0bff2Ee17955706952D3F
+MATCH_REGISTRY_ADDRESS=0x3C01125f8f1D04542E94EC0CB566e6c4B76F4e0d
+ORACLE_MANAGER_ADDRESS=0xd214900e7d76bA36c3Ac814a6Cc85c8eeF368791
+MONAD_RPC=https://monad-testnet.g.alchemy.com/v2/gE-dvKK0Y3-lbNL_ZsYZG
 WS_PORT=3001
 DEMO_AUTO_BET=true
 DEMO_YES_STAKE=0.01
 DEMO_NO_STAKE=0.005
 ```
 
-### 6. Start the demo backend
-
-```powershell
-cd C:\Users\prana\flashbet-project\flashbet-project\backend
-npm start
-```
-
-Frontend connects to:
-
-```text
-ws://localhost:3001
-```
-
-## Demo Flow
-
-The backend runs a scripted Brazil vs Argentina football match. No live sports API is required.
-
-The script registers a match on-chain, starts kickoff, emits football events, creates markets for corner/penalty/free-kick moments, auto-places small YES and NO demo bets when `DEMO_AUTO_BET=true`, resolves each market through the oracle wallet, updates the score, and auto-claims winnings when possible.
-
-The backend broadcasts:
-
-- `SNAPSHOT`
-- `MATCH_REGISTERED`
-- `MATCH_STARTED`
-- `MATCH_EVENT`
-- `BET_CREATED`
-- `DEMO_BET_PLACED`
-- `BET_PLACED_ONCHAIN`
-- `BET_RESOLVED`
-- `GOAL_SCORED`
-- `DEMO_WINNINGS_CLAIMED`
-- `WINNINGS_CLAIMED`
-- `HALFTIME`
-- `FULLTIME`
-
-Every on-chain step includes a transaction hash and Monad explorer URL where applicable.
-
-## Payout Formula
-
-```text
-totalPool  = totalYes + totalNo
-fee        = totalPool * feeBps / 10000
-netPool    = totalPool - fee
-userPayout = userStake * netPool / winningSideTotal
-```
-
-Example: 1 MON YES and 1 MON NO, YES wins with a 2% fee.
-
-```text
-pool = 2
-fee = 0.04
-netPool = 1.96
-payout = 1.96 MON
-```
-
 ## Troubleshooting
 
-- `Missing PRIVATE_KEY`: create `.env` in `contracts/` or `backend/`.
-- `insufficient funds`: fund the deployer/oracle wallet with testnet MON.
-- `not oracle`: make sure `ORACLE_ADDRESS` is the wallet used by the backend.
-- `network connection`: confirm Monad RPC is reachable.
-- `port in use`: change `WS_PORT` in `backend/.env`.
-
-## Useful Commands
-
+**Port 3001 in use:**
 ```powershell
-cd contracts
-npm run compile
-npm test
-npm run deploy
-
-cd ..\backend
-npm start
-npm run dev
+Get-NetTCPConnection -LocalPort 3001 -State Listen
+Stop-Process -Id <PID>
 ```
+
+**Frontend stays CONNECTING:** Backend is not running or WS URL is wrong.
+
+**"not oracle" error:** Private key in backend `.env` doesn't match the oracle address used during deploy.
+
+**Transaction fails:** Check MON balance in MetaMask. Fund from faucet if needed.
+
+## Smart contract security
+
+- ReentrancyGuard on all value-transfer functions
+- Pull payment model (users claim, contract never pushes)
+- Oracle grace period with auto-cancellation if resolution missed
+- Platform fee hard-capped at 5% (currently 2%)
+- Parimutuel: your payout = your_stake × net_pool / winning_side_total
